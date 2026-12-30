@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src data:; base-uri 'none'; form-action 'none'">
+<title>Lineproof: understand a project, check the code</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2317211c'/%3E%3Cpath d='M3 5h10M3 11h6' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M3 8h10' stroke='%23ffd43b' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header>
+  <a id="logo" href="#"><mark>Lineproof</mark></a>
+  <form id="search" role="search">
+    <label class="hidden" for="query" data-text="searchLabel"></label>
+    <input id="query" type="search" autocomplete="off" spellcheck="false">
+  </form>
+  <label class="repo"><span class="hidden" data-text="repository"></span><select id="repo"></select></label>
+  <div id="language" role="group" aria-label="Language">
+    <button type="button" data-lang="hi">Hinglish</button><button type="button" data-lang="en">English</button>
+  </div>
+</header>
+<main>
+  <article id="home" hidden></article>
+  <section id="list" hidden>
+    <p id="status" role="status"></p>
+    <ol id="results"></ol>
+  </section>
+  <section id="reader" hidden>
+    <div id="lesson"></div>
+    <div id="source">
+      <div id="source-bar">
+        <button id="toggle" type="button" class="plain-button" aria-controls="code"></button>
+        <p id="check" role="status"></p>
+        <span id="path"></span>
+        <a id="github" target="_blank" rel="noopener" data-text="github"></a>
+      </div>
+      <div id="code" tabindex="0" role="region" aria-labelledby="path"></div>
+    </div>
+  </section>
+  <p id="problem" role="alert" hidden></p>
+</main>
+<noscript>Lineproof needs JavaScript.</noscript>
+</body>
+</html>

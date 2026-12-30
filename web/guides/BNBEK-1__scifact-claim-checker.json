@@ -1,0 +1,383 @@
+{
+ "headline": {
+  "hi": "Koi scientific baat sahi hai ya nahi, research papers mein dekhkar batata hai.",
+  "en": "Checks whether a scientific statement is backed by research papers."
+ },
+ "about": {
+  "hi": "Maan lo kisi ne kaha: \"Vitamin D lene se saans ke infection kam hote hain.\" Ye app 5,183 research papers ke summary mein dhoondhta hai aur batata hai ki saboot is baat ke saath hai, khilaaf hai, ya kaafi nahi hai. Saath mein wo sentences bhi dikhata hai jinse faisla bana.",
+  "en": "Suppose someone says, \"Vitamin D reduces respiratory infections.\" This app searches the summaries of 5,183 research papers and tells you whether the evidence supports it, contradicts it or is not enough. It also shows the sentences behind its verdict."
+ },
+ "limits": {
+  "hi": "Ye research demo hai, doctor ki salah nahi. Papers kam hain, isliye \"saboot nahi mila\" ka matlab ye nahi ki baat galat hai.",
+  "en": "This is a research demo, not medical advice. The collection is small, so \"not enough evidence\" does not mean the statement is false."
+ },
+ "tour": [
+  {
+   "section": "570d724686b7cb31434b3d6af14fef72b10a1a645bf3cede81086c65bd23cd18",
+   "title": {
+    "hi": "Aap ek baat likhte ho",
+    "en": "You write a statement"
+   },
+   "text": {
+    "hi": "Sab kuch is screen se shuru hota hai. Aap koi scientific claim likhte ho aur \"Find evidence\" dabate ho.",
+    "en": "Everything starts on this screen. You type a scientific claim and press \"Find evidence\"."
+   }
+  },
+  {
+   "section": "945d80fbf9cc23bbdea21e41521e013b6fbb4cec0368cfe224c65efb76406711",
+   "title": {
+    "hi": "App research papers laata hai",
+    "en": "The app gets the research papers"
+   },
+   "text": {
+    "hi": "Pehli baar app papers internet se download karta hai. Uske baad wo computer par hi rehte hain.",
+    "en": "The first time, the app downloads the papers. After that they stay on the computer."
+   }
+  },
+  {
+   "section": "3fdd4f9bb199bc12cd909339a18074248f71359c125a72537c9838e9a2eef705",
+   "title": {
+    "hi": "Jude hue papers chunta hai",
+    "en": "It picks the related papers"
+   },
+   "text": {
+    "hi": "Jaise library mein sahi kitaabein nikalna. App same shabd bhi dekhta hai aur milta-julta matlab bhi, phir normally 10 sabse kaam ke papers chunta hai.",
+    "en": "Like pulling the right books from a library. The app looks for the same words and for similar meaning, then normally keeps the 10 most useful papers."
+   }
+  },
+  {
+   "section": "2e3e0e92795d9035c47bc66b687959e3d66e64939007a6c55386d2effe5de010",
+   "title": {
+    "hi": "Har sentence se poochhta hai",
+    "en": "It questions every sentence"
+   },
+   "text": {
+    "hi": "AI un papers ka ek-ek sentence padhta hai aur number deta hai: ye baat ko kitna sahi batata hai, aur kitna galat.",
+    "en": "The AI reads those papers one sentence at a time and gives scores: how much does this support the claim, and how much does it contradict it?"
+   }
+  },
+  {
+   "section": "573a64220e9b5ccb061bd06e05f5b06daad12c5016a44fd4e6c67474902c7fef",
+   "title": {
+    "hi": "Faisla sunata hai",
+    "en": "It gives a verdict"
+   },
+   "text": {
+    "hi": "Sahi, galat, mila-jula, ya \"saboot kaafi nahi\". Jab app ko pakka nahi hota, to wo andaza lagane ke bajay mana kar deta hai.",
+    "en": "Supported, contradicted, mixed, or not enough evidence. When the app is not sure enough, it declines to answer instead of guessing."
+   }
+  },
+  {
+   "section": "63ee608bf0d5d6c80389b3a929dfb86aee3e03f9323686f20376f0f5694df4d3",
+   "title": {
+    "hi": "Khud ka test bhi leta hai",
+    "en": "It also tests itself"
+   },
+   "text": {
+    "hi": "App ko un claims par aazmaya jaata hai jinke sahi jawab experts pehle se de chuke hain. Isse pata chalta hai ki wo kitna theek kaam karta hai.",
+    "en": "The app is tried on claims that experts have already answered. That shows how well it works."
+   }
+  }
+ ],
+ "questions": [
+  {
+   "section": "573a64220e9b5ccb061bd06e05f5b06daad12c5016a44fd4e6c67474902c7fef",
+   "title": {
+    "hi": "Faisla kaise hota hai?",
+    "en": "How does it decide?"
+   },
+   "text": {
+    "hi": "App ke paas do scores hote hain: \"sahi\" ka aur \"galat\" ka. Score tay limit se upar ho tabhi jawab milta hai, aur bada score jeetta hai. Dono upar aur lagbhag barabar hon to jawab \"mila-jula\" hota hai.",
+    "en": "The app has two scores, one for \"supports\" and one for \"contradicts\". It only answers if a score passes a set limit, and the higher one wins. If both pass and are nearly equal, the answer is \"mixed\"."
+   }
+  },
+  {
+   "section": "945d80fbf9cc23bbdea21e41521e013b6fbb4cec0368cfe224c65efb76406711",
+   "title": {
+    "hi": "Data kahan se aata hai?",
+    "en": "Where does the data come from?"
+   },
+   "text": {
+    "hi": "SciFact naam ke research papers ke collection se. App use pehli baar internet se download karta hai aur computer par save rakhta hai.",
+    "en": "From a collection of research papers called SciFact. The app downloads it the first time and keeps it on the computer."
+   }
+  },
+  {
+   "section": "3fdd4f9bb199bc12cd909339a18074248f71359c125a72537c9838e9a2eef705",
+   "title": {
+    "hi": "Sahi papers kaise milte hain?",
+    "en": "How does it find the right papers?"
+   },
+   "text": {
+    "hi": "Do tareekon se: ek same shabd dhoondhta hai, doosra milta-julta matlab. Dono ki list jodkar sabse upar wale papers liye jaate hain.",
+    "en": "In two ways: one looks for the same words, the other for similar meaning. The two lists are combined and the top papers are used."
+   }
+  },
+  {
+   "section": "573a64220e9b5ccb061bd06e05f5b06daad12c5016a44fd4e6c67474902c7fef",
+   "title": {
+    "hi": "Pakka na ho to kya karta hai?",
+    "en": "What if it isn't sure?"
+   },
+   "text": {
+    "hi": "Jab dono scores limit se kam hon, to app \"Not enough evidence\" bolta hai. Wo zabardasti sahi ya galat nahi kehta.",
+    "en": "If both scores are below the limit, the app says \"Not enough evidence\". It does not force a yes or no."
+   }
+  },
+  {
+   "section": "63ee608bf0d5d6c80389b3a929dfb86aee3e03f9323686f20376f0f5694df4d3",
+   "title": {
+    "hi": "Kaise pata ki ye theek kaam karta hai?",
+    "en": "How do we know it works?"
+   },
+   "text": {
+    "hi": "Ek alag test file ise un claims par chalati hai jinke jawab pata hain, aur score nikaalti hai. Dhyan rahe: limit bhi unhi claims se chuni jaati hai, isliye asli duniya mein score kam ho sakta hai.",
+    "en": "A separate test file runs it on claims with known answers and scores it. Note that the limit is chosen using those same claims, so real-world results may be lower."
+   }
+  }
+ ],
+ "files": {
+  "app.py": {
+   "hi": "Wo screen jo aap dekhte ho",
+   "en": "The screen you see"
+  },
+  "claimcheck.py": {
+   "hi": "App ka dimaag: papers dhoondhna aur faisla karna",
+   "en": "The brain: finding papers and deciding"
+  },
+  "evaluate.py": {
+   "hi": "App ka test: kitna sahi kaam karta hai",
+   "en": "The test: how well it works"
+  }
+ },
+ "sections": [
+  {
+   "sha": "9d5098d3bcc5313a6858cc151dec210ffb157df4938539690213e7d0829135c3",
+   "title": {
+    "hi": "Screen ki shuruaat",
+    "en": "Setting up the screen"
+   },
+   "text": {
+    "hi": "Page ka naam aur parichay dikhata hai. Saath mein warning deta hai ki ye sirf research demo hai, medical faisle ke liye nahi.",
+    "en": "Shows the page title and introduction, with a warning that this is a research demo and not for medical decisions."
+   },
+   "also": "chetavani parichay"
+  },
+  {
+   "sha": "7fc134ed791ee46e501f66a492e14a83d386d683a223c84c5dfa7d75539a62de",
+   "title": {
+    "hi": "Sab kuch ek baar taiyar karna",
+    "en": "Getting everything ready once"
+   },
+   "text": {
+    "hi": "Research papers aur AI models ko pehli baar load karke yaad rakhta hai, taaki har sawal par dobara intezaar na karna pade.",
+    "en": "Loads the research papers and AI models the first time and keeps them ready, so you don't wait again for every claim."
+   },
+   "also": "taiyar models cache"
+  },
+  {
+   "sha": "37003ab0b66e7c4d53405e9f84517c6e86915bf6301c2ee48a19d111cf82bca7",
+   "title": {
+    "hi": "Sakhti ki shuruaati setting",
+    "en": "Choosing the starting strictness"
+   },
+   "text": {
+    "hi": "Tay karta hai ki app kitna pakka hone par jawab de. Pehle test ki report mein sabse achhi value dhoondhta hai. Report na mile to 0.55 rakhta hai.",
+    "en": "Decides how sure the app must be before it answers. It looks for the best value in an earlier test report, and uses 0.55 if there is none."
+   },
+   "also": "strictness limit"
+  },
+  {
+   "sha": "570d724686b7cb31434b3d6af14fef72b10a1a645bf3cede81086c65bd23cd18",
+   "title": {
+    "hi": "Jo screen aap dekhte ho",
+    "en": "The screen you use"
+   },
+   "text": {
+    "hi": "Yahan aap apna claim likhte ho aur \"Find evidence\" dabate ho. Phir app faisla, uske scores aur saboot wale sentences dikhata hai.",
+    "en": "This is where you type a claim and press \"Find evidence\". The app then shows its verdict, the scores and the sentences it relied on."
+   },
+   "also": "button box form jawab answer screen likhna"
+  },
+  {
+   "sha": "1f440918c817ae5ca872aa758dc0b4ec5acf8c2489fb7b8fb5fe68f9d62e6ec0",
+   "title": {
+    "hi": "Zaroori saamaan",
+    "en": "The things it needs"
+   },
+   "text": {
+    "hi": "Batata hai ki papers kis website se aayenge aur kaun se do AI models use honge.",
+    "en": "Lists where the papers are downloaded from and which two AI models are used."
+   },
+   "also": "website link model"
+  },
+  {
+   "sha": "bf9b6e6229ce256d79f85f97c3fbed0814ff0fba8558a126947f2a1b35a1cf9d",
+   "title": {
+    "hi": "Sentence ko shabdon mein todna",
+    "en": "Splitting text into words"
+   },
+   "text": {
+    "hi": "Likhe hue ko chhote letters mein badalkar alag-alag shabd bana deta hai, taaki shabd aapas mein milaye ja sakein.",
+    "en": "Turns text into lowercase and splits it into separate words, so words can be compared."
+   },
+   "also": "shabd word split"
+  },
+  {
+   "sha": "573a64220e9b5ccb061bd06e05f5b06daad12c5016a44fd4e6c67474902c7fef",
+   "title": {
+    "hi": "Faisla sunana",
+    "en": "Making the decision"
+   },
+   "text": {
+    "hi": "Do scores dekhta hai: papers claim ko kitna sahi batate hain aur kitna galat. Dono kam hon to \"saboot kaafi nahi\". Dono zyada aur lagbhag barabar hon to \"mila-jula saboot\". Warna jo score bada ho, wahi faisla.",
+    "en": "Looks at two scores: how strongly the papers support the claim and how strongly they contradict it. If both are low, it says there is not enough evidence. If both are high and nearly equal, the evidence is mixed. Otherwise the higher score wins."
+   },
+   "also": "faisla nirnay result decide फैसला sahi galat true false"
+  },
+  {
+   "sha": "945d80fbf9cc23bbdea21e41521e013b6fbb4cec0368cfe224c65efb76406711",
+   "title": {
+    "hi": "Research papers laana",
+    "en": "Getting the research papers"
+   },
+   "text": {
+    "hi": "Pehle dekhta hai ki papers ka data computer par hai ya nahi. Na ho to internet se download karke kholta hai, phir padhne layak banata hai.",
+    "en": "First checks whether the papers are already on the computer. If not, it downloads and unpacks them, then prepares them for reading."
+   },
+   "also": "data kahan download internet papers laana डेटा"
+  },
+  {
+   "sha": "667dcfeb2c125b8a1b1cc8a1c9afb946d981ef368e3b785f0742d0e9404e1327",
+   "title": {
+    "hi": "Jaanch karne wala",
+    "en": "The checker"
+   },
+   "text": {
+    "hi": "Ye app ka dimaag hai. Papers dhoondhna aur claim ko jaanchna, dono kaam iske andar hain.",
+    "en": "This is the brain of the app. Finding papers and checking the claim both happen inside it."
+   },
+   "also": "dimaag brain"
+  },
+  {
+   "sha": "e745b64c7313a93e37ed2b42ce20316323ec68cc79b40de34c6fb671f1a7d43a",
+   "title": {
+    "hi": "Checker ko taiyar karna",
+    "en": "Preparing the checker"
+   },
+   "text": {
+    "hi": "Sabhi papers ki do tarah ki soochi banata hai: ek shabdon ke hisaab se, ek matlab ke hisaab se. Saath mein sentence compare karne wala AI model bhi load karta hai.",
+    "en": "Builds two kinds of index for all the papers: one by words and one by meaning. It also loads the AI model that compares sentences."
+   },
+   "also": "soochi index models"
+  },
+  {
+   "sha": "24631133f8b86847856d483a770102ca18b421ef8e1b7a53b35a9a49f5c03862",
+   "title": {
+    "hi": "AI ke jawab ka matlab samajhna",
+    "en": "Reading the AI model's labels"
+   },
+   "text": {
+    "hi": "AI model teen number deta hai. Ye hissa pata karta hai ki kaun sa number \"sahi\", kaun sa \"galat\" aur kaun sa \"kuch nahi keh sakte\" ke liye hai.",
+    "en": "The AI model returns three numbers. This part works out which one means \"supports\", \"contradicts\" and \"can't tell\"."
+   },
+   "also": ""
+  },
+  {
+   "sha": "3fdd4f9bb199bc12cd909339a18074248f71359c125a72537c9838e9a2eef705",
+   "title": {
+    "hi": "Sahi papers dhoondhna",
+    "en": "Finding the right papers"
+   },
+   "text": {
+    "hi": "Hazaron papers mein se aapke claim se jude papers chunta hai. Ek tareeka same shabd dekhta hai, doosra milta-julta matlab. \"Hybrid\" dono ki ranking jodkar sabse achhe papers deta hai.",
+    "en": "Picks the papers related to your claim out of thousands. One method looks for the same words, another for similar meaning. \"Hybrid\" combines both rankings to choose the best papers."
+   },
+   "also": "dhoondhna khojna search find papers kaise"
+  },
+  {
+   "sha": "2e3e0e92795d9035c47bc66b687959e3d66e64939007a6c55386d2effe5de010",
+   "title": {
+    "hi": "Claim ko sentences se milana",
+    "en": "Comparing the claim with each sentence"
+   },
+   "text": {
+    "hi": "Chune hue papers ka har sentence AI model ko dikhakar poochhta hai: ye claim ko sahi batata hai ya galat? Sabse bade scores se faisla banta hai, aur teen sabse zaroori sentences saboot ke roop mein dikhte hain.",
+    "en": "Shows the AI model every sentence from the chosen papers and asks: does this support the claim or contradict it? The highest scores decide the verdict, and the three strongest sentences are shown as evidence."
+   },
+   "also": "saboot proof jaanch milana compare"
+  },
+  {
+   "sha": "a8e3f7b69aa0d5dbf9a57bdc9cac30ca693086d40370714fa9acc5b10be3f791",
+   "title": {
+    "hi": "Test ka saamaan",
+    "en": "What the test needs"
+   },
+   "text": {
+    "hi": "Test ke liye zaroori cheezein aur chaar possible faislon ki list.",
+    "en": "Brings in what the test needs and lists the four possible verdicts."
+   },
+   "also": ""
+  },
+  {
+   "sha": "e22d5c696b5a23dada4f65365330317b3f0939c6f689cb01d046f58e1c67766d",
+   "title": {
+    "hi": "Sahi jawab padhna",
+    "en": "Reading the correct answer"
+   },
+   "text": {
+    "hi": "Experts ne har test claim ka sahi jawab pehle se likha hai. Ye use padhkar app wale chaar faislon mein badal deta hai.",
+    "en": "Experts have already marked the correct answer for each test claim. This turns their marking into one of the app's four verdicts."
+   },
+   "also": "expert sahi jawab correct"
+  },
+  {
+   "sha": "94b58a1ab58f74befeff96b27ec012591e3dd9b1003d92ce93ca8d2cc9aaa94e",
+   "title": {
+    "hi": "Ek claim ko test karna",
+    "en": "Testing one claim"
+   },
+   "text": {
+    "hi": "Ek test claim app se jaanchwata hai aur dekhta hai ki experts wala koi paper mila ya nahi.",
+    "en": "Runs one test claim through the app and notes whether it found any of the papers the experts used."
+   },
+   "also": ""
+  },
+  {
+   "sha": "0cfe3386bc0e0a22e5c68820076e7fc01286e82445fe6f2f78220682d8a1c4d9",
+   "title": {
+    "hi": "Sabse achhi sakhti chunna",
+    "en": "Finding the best strictness"
+   },
+   "text": {
+    "hi": "0.30 se 0.85 tak alag-alag limits aazmata hai aur wo rakhta hai jisse sabse achha test score aaye.",
+    "en": "Tries limits from 0.30 to 0.85 and keeps the one with the best test score."
+   },
+   "also": "sakhti limit best"
+  },
+  {
+   "sha": "63ee608bf0d5d6c80389b3a929dfb86aee3e03f9323686f20376f0f5694df4d3",
+   "title": {
+    "hi": "Poora test chalana",
+    "en": "Running the full test"
+   },
+   "text": {
+    "hi": "App ko un claims par chalata hai jinke jawab pehle se pata hain. Teeno dhoondhne ke tareekon ki tulna karke report save karta hai.",
+    "en": "Runs the app on claims whose answers are already known, compares the three search methods and saves a report."
+   },
+   "also": "test accuracy kitna sahi report tulna score bharosa"
+  },
+  {
+   "sha": "12c5c4b0d7c69fa3b629575ac993b6e531614689f8359dae03394dcab8fbde8c",
+   "title": {
+    "hi": "Test ka start button",
+    "en": "The test's start switch"
+   },
+   "text": {
+    "hi": "Ye file seedhe chalane par test shuru karta hai.",
+    "en": "Starts the test when this file is run directly."
+   },
+   "also": "start shuru"
+  }
+ ]
+}
