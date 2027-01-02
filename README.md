@@ -1,6 +1,17 @@
 # Lineproof
 
-Understand a Python project without reading code first, and check the real lines behind every explanation.
+Understand a code project without reading code first, and check the real lines behind every answer.
+
+There are two ways to use it:
+
+| | For | Languages |
+| --- | --- | --- |
+| **The page** (`lineproof.py`) | Learning a public GitHub project, with a tour in Hinglish or English | Python |
+| **The search tool** (`lineproof`) | Searching a folder on your computer, from the terminal or an AI assistant (MCP) | Python, TypeScript, JavaScript |
+
+Both use only Python's standard library and git. Repository code is read, never run.
+
+# The page
 
 - **Start page:** what the project does, in Hinglish or English.
 - **Tour:** how it works, one step at a time.
@@ -34,9 +45,7 @@ Explanations live in `web/guides/`, one file per project. AI wrote the ones for 
 
 A project without a guide still gets search, checked code and its README introduction.
 
-Repository code is only read. It is never run or imported.
-
-## Limits
+## Limits of the page
 
 - Python files only, up to 500 KB each and 2,000 per repository.
 - Public GitHub repositories only.
@@ -46,7 +55,52 @@ Repository code is only read. It is never run or imported.
 - "Lines match GitHub" means the code shown is real. It does not mean the result answers your question.
 - There is no live AI chat.
 
-## Tests
+# The search tool
+
+```
+pip install .
+
+lineproof search "login token kaise verify hota hai" --repo path/to/project
+lineproof index path/to/project      # save the line numbers as they are today
+lineproof verify --repo path/to/project   # later: what moved, changed or went missing?
+```
+
+A search prints `file:start-end`, the first line of the code, and a GitHub link. If the code does not cover the question, it says "Not enough evidence in repository."
+
+- **Exact lines.** Python is read with its own `ast` module. TypeScript and JavaScript use a small scanner that ignores braces inside strings, comments and regular expressions.
+- **Honest links.** You get a GitHub link only when the file is unchanged since a commit that is on GitHub. Otherwise the link would open different lines.
+- **Private files stay out.** Files in `.gitignore` are not indexed.
+
+## Use it from an AI assistant
+
+`lineproof serve-mcp` is an MCP server. Add it to your client's settings:
+
+```json
+{
+  "mcpServers": {
+    "lineproof": {
+      "command": "lineproof",
+      "args": ["serve-mcp", "--repo", "C:/path/to/your/project"]
+    }
+  }
+}
+```
+
+| Tool | What it does |
+| --- | --- |
+| `search_code` | Finds code and returns exact citations, or abstains. It reads your latest edits |
+| `get_symbol_lines` | Reads lines of an indexed file |
+| `verify_citations` | Checks the citations given so far for code that moved, changed or went missing |
+| `index_repository` | Switches to another folder |
+
+## Limits of the search tool
+
+- It matches words, a short list of similar words, and spelling. It does not understand meaning.
+- The confidence number is the share of your question found in the code. It is not the chance of being right.
+- Only top-level TypeScript and JavaScript declarations and class members get a name. Other code is searchable as plain sections of up to 40 lines.
+- Files over 500 KB are skipped, and `lineproof index` lists them.
+
+# Tests
 
 ```
 python -m unittest discover -s tests
@@ -54,50 +108,3 @@ node --test tests/search.test.mjs
 ```
 
 Built with AI assistance (Claude Code).
-
----
-
-## MCP Server & TypeScript Support (`lineproof_mcp`)
-
-Lineproof now includes a lightweight, zero-dependency Python package (`lineproof_mcp`) alongside the existing `lineproof.py` and `web/` viewer.
-
-### What it adds
-
-- **Multi-language symbol indexing:** Python via stdlib `ast`, plus TypeScript/JavaScript via a built-in brace-aware scanner (and automatic `tree-sitter` upgrade when `pip install -e ".[treesitter]"` is installed).
-- **Hybrid RRF search (Hinglish & English):** Combines Okapi BM25 and character 4-gram TF-IDF cosine similarity with Reciprocal Rank Fusion and Hinglish query normalization. Abstains with *"Not enough evidence in repository."* when top confidence is below threshold.
-- **Commit & blob SHA verification:** Computes exact Git SHA-1 blob hashes and snippet SHA-256 digests, builds commit-pinned GitHub line-range permalinks, and detects `drifted` or `missing` citations.
-- **Zero-dependency MCP server (`stdio`):** Speaks JSON-RPC 2.0 directly over standard input/output (no external MCP SDK required).
-
-### CLI usage
-
-```bash
-pip install -e .
-
-# Or run directly without installing: python -m lineproof_mcp.cli ...
-lineproof index .
-lineproof search "login token kaise verify hota hai" --repo . --index .lineproof/index.json
-lineproof verify --repo . --index .lineproof/index.json
-lineproof serve-mcp --repo .
-```
-
-### Exposed MCP tools
-
-| Tool | Purpose |
-| --- | --- |
-| `index_repository` | Index Python, TypeScript, and JavaScript symbols with Git SHA hashes |
-| `search_code` | Hinglish/English hybrid search returning verified `file:start-end` citations or abstaining |
-| `verify_citations` | Check indexed citations against disk blob SHA and snippet SHA for drift |
-| `get_symbol_lines` | Read exact 1-indexed line ranges with path-traversal protection and current blob SHA |
-
-### MCP client configuration example
-
-```json
-{
-  "mcpServers": {
-    "lineproof": {
-      "command": "python",
-      "args": ["-m", "lineproof_mcp.cli", "serve-mcp", "--repo", "/path/to/your/repo"]
-    }
-  }
-}
-```

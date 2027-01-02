@@ -1,4 +1,4 @@
-"""Git commit, blob SHA, snippet hash, and permalink utilities."""
+"""Git hashes, file listing and GitHub links."""
 
 from __future__ import annotations
 
@@ -6,64 +6,67 @@ import hashlib
 import re
 import subprocess
 from pathlib import Path
+from urllib.parse import quote
 
 
 def compute_blob_sha(data: bytes) -> str:
-    """Compute the exact Git SHA-1 blob object hash without spawning git."""
-    header = f"blob {len(data)}\0".encode("ascii")
-    return hashlib.sha1(header + data).hexdigest()  # noqa: S324 — required by Git format
+    """Compute the Git blob hash of a file without running git."""
+    return hashlib.sha1(f"blob {len(data)}\0".encode("ascii") + data).hexdigest()
 
 
 def compute_snippet_sha(text: str) -> str:
-    """Compute a short deterministic SHA-256 hash of a cited line snippet."""
-    return hashlib.sha256(text.encode("utf-8")).hexdigest()[:16]
+    return hashlib.sha256(text.encode("utf-8", "replace")).hexdigest()[:16]
 
 
-def _run_git(repo_root: Path, args: list[str]) -> str | None:
+def run_git(root: Path, *args: str) -> str | None:
+    """Return git's output, or None when git is missing or the command fails."""
     try:
-        proc = subprocess.run(
-            ["git", "-C", str(repo_root), *args],
-            capture_output=True,
-            text=True,
-            check=True,
-            timeout=10,
-        )
-    except (FileNotFoundError, subprocess.SubprocessError):
+        done = subprocess.run(["git", "-C", str(root), *args], capture_output=True, check=True, timeout=30)
+    except (OSError, subprocess.SubprocessError):
         return None
-    out = proc.stdout.strip()
-    return out or None
+    return done.stdout.decode("utf-8", "surrogateescape")
 
 
-def get_commit_sha(repo_root: Path) -> str:
-    """Return the current HEAD commit SHA, or 'worktree' when not a git repo."""
-    return _run_git(repo_root, ["rev-parse", "HEAD"]) or "worktree"
+def list_git_files(root: Path) -> list[str] | None:
+    """List tracked and new files, leaving out everything in .gitignore. None outside a git repository."""
+    listed = run_git(root, "ls-files", "-z", "--cached", "--others", "--exclude-standard")
+    return None if listed is None else sorted(set(filter(None, listed.split("\0"))))
 
 
-def get_remote_url(repo_root: Path) -> str | None:
-    """Return the normalized https://github.com/owner/repo URL if configured."""
-    raw = _run_git(repo_root, ["config", "--get", "remote.origin.url"])
-    if not raw:
-        return None
-    ssh_match = re.match(r"^git@github\.com:([^/]+)/(.+?)(?:\.git)?$", raw)
-    if ssh_match:
-        return f"https://github.com/{ssh_match.group(1)}/{ssh_match.group(2)}"
-    https_match = re.match(r"^https://github\.com/([^/]+)/(.+?)(?:\.git)?$", raw)
-    if https_match:
-        return f"https://github.com/{https_match.group(1)}/{https_match.group(2)}"
-    return None
+def get_commit_sha(root: Path) -> str:
+    """Return the HEAD commit, or 'worktree' outside a git repository."""
+    return (run_git(root, "rev-parse", "HEAD") or "").strip() or "worktree"
 
 
-def build_github_permalink(
-    remote_url: str | None,
-    commit_sha: str,
-    rel_path: str,
-    start_line: int,
-    end_line: int,
-) -> str | None:
-    """Build a commit-pinned GitHub line-range URL."""
-    if not remote_url or commit_sha == "worktree":
-        return None
-    posix_path = rel_path.replace("\\", "/").lstrip("/")
-    if start_line == end_line:
-        return f"{remote_url}/blob/{commit_sha}/{posix_path}#L{start_line}"
-    return f"{remote_url}/blob/{commit_sha}/{posix_path}#L{start_line}-L{end_line}"
+def get_remote_url(root: Path) -> str | None:
+    """Return https://github.com/owner/repo when origin points to GitHub."""
+    raw = (run_git(root, "config", "--get", "remote.origin.url") or "").strip()
+    match = re.fullmatch(r"(?:git@github\.com:|ssh://git@github\.com/|https://github\.com/)([^/]+)/(.+?)(?:\.git)?/?", raw)
+    return f"https://github.com/{match[1]}/{match[2]}" if match else None
+
+
+class GithubLinks:
+    """Builds links pinned to HEAD, only for files whose content at HEAD is what was indexed."""
+
+    def __init__(self, root: Path, commit_sha: str, remote_url: str | None) -> None:
+        self.base = ""
+        self.blobs: dict[str, str] = {}
+        # A commit that is on no remote branch would give a link that opens an error page.
+        if not remote_url or commit_sha == "worktree" or not (run_git(root, "branch", "-r", "--contains", commit_sha) or "").strip():
+            return
+        prefix = (run_git(root, "rev-parse", "--show-prefix") or "").strip()
+        self.base = f"{remote_url}/blob/{commit_sha}/{prefix}"
+        for row in (run_git(root, "ls-tree", "-r", "-z", commit_sha, ".") or "").split("\0"):
+            if row:
+                info, path = row.split("\t", 1)
+                self.blobs[path] = info.split()[2]
+
+    def has(self, path: str, raw: bytes) -> bool:
+        # Git on Windows may check files out with CRLF. The line numbers stay the same.
+        return bool(self.base) and self.blobs.get(path) in {
+            compute_blob_sha(raw), compute_blob_sha(raw.replace(b"\r\n", b"\n")),
+        }
+
+    def link(self, path: str, start: int, end: int) -> str:
+        lines = f"#L{start}" if start == end else f"#L{start}-L{end}"
+        return f"{self.base}{quote(path)}{lines}"

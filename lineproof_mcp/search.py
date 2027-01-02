@@ -1,162 +1,138 @@
-"""Hybrid RRF code search (BM25 + char n-gram TF-IDF) with abstention."""
+"""Search code sections with BM25 and character n-grams, and abstain when too little of the question is covered."""
 
 from __future__ import annotations
 
 import math
+import re
 from collections import Counter
+from functools import lru_cache
 
-from .git_utils import build_github_permalink
-from .hinglish import char_ngrams, tokenize_code
-from .types import CitationResult, CodeSymbol, RepoIndex
+from .types import CodeSymbol, RepoIndex
+from .vocabulary import SIMILAR_TO, STOP, stem, words
+
+NO_EVIDENCE = "Not enough evidence in repository."
+DEFAULT_THRESHOLD = 0.35
+WEIGHTS = {"name": 4, "path": 2, "doc": 2, "source": 1}
+SIMILAR_WEIGHT = 0.5
+RRF_K = 60
+K1, B = 1.2, 0.75
+TEST_PENALTY = 0.8  # tests repeat the words of the code they check, so the code itself should come first
+
+
+def _ngrams(text: str, size: int = 4) -> list[str]:
+    padded = f" {' '.join(words(text))} "
+    return [padded[at:at + size] for at in range(max(1, len(padded) - size + 1))] if padded.strip() else []
+
+
+@lru_cache(maxsize=50_000)
+def _describe(path: str, name: str, doc: str, source: str) -> tuple[Counter[str], frozenset[str], Counter[str]]:
+    """Count the words of one section. Kept between searches, so an edit only costs the sections it changed."""
+    terms: Counter[str] = Counter()
+    for text, weight in ((name, WEIGHTS["name"]), (path, WEIGHTS["path"]), (doc, WEIGHTS["doc"]), (source, WEIGHTS["source"])):
+        for word in words(text):
+            terms[stem(word)] += weight
+    return terms, frozenset(stem(word) for word in words(name)), Counter(_ngrams(f"{name} {doc}"))
 
 
 class HybridCodeSearch:
-    """Searches indexed Python and TypeScript symbols using RRF."""
-
-    def __init__(self, index: RepoIndex, *, k1: float = 1.4, b: float = 0.70, rrf_k: int = 60) -> None:
+    def __init__(self, index: RepoIndex) -> None:
         self.index = index
-        self.k1 = k1
-        self.b = b
-        self.rrf_k = rrf_k
-        self._symbols = index.symbols
+        self._terms: list[Counter[str]] = []
+        self._names: list[frozenset[str]] = []
+        found_in: Counter[str] = Counter()
+        grams = []
+        for item in index.symbols:
+            terms, names, pieces = _describe(item.path, item.name, item.doc, item.source)
+            self._terms.append(terms)
+            self._names.append(names)
+            found_in.update(terms.keys())
+            grams.append(pieces)
 
-        self._tf: list[Counter[str]] = []
-        self._len: list[int] = []
-        self._name_tokens: list[set[str]] = []
-        self._all_tokens: list[set[str]] = []
-        df: Counter[str] = Counter()
-        char_df: Counter[str] = Counter()
-        raw_char_lists: list[list[str]] = []
+        total = len(index.symbols)
+        self._lengths = [terms.total() for terms in self._terms]
+        self._average = (sum(self._lengths) / total if total else 0) or 1
+        self._idf = {term: math.log(1 + (total - count + 0.5) / (count + 0.5)) for term, count in found_in.items()}
+        self._idf_missing = math.log(1 + (total + 0.5) / 0.5)
+        gram_count = Counter(gram for counts in grams for gram in counts)
+        self._gram_idf = {gram: math.log((1 + total) / (1 + count)) + 1 for gram, count in gram_count.items()}
+        self._vectors = [self._vector(counts) for counts in grams]
 
-        for sym in self._symbols:
-            # Weight symbol names and paths higher than raw body text.
-            boosted_text = f"{sym.name} {sym.name} {sym.path} {sym.doc} {sym.signature} {sym.source}"
-            toks = tokenize_code(boosted_text)
-            tf = Counter(toks)
-            self._tf.append(tf)
-            self._len.append(len(toks))
-            self._name_tokens.append(set(tokenize_code(f"{sym.name} {sym.path}")))
-            self._all_tokens.append(set(toks))
-            for t in tf:
-                df[t] += 1
+    def _vector(self, counts: Counter[str]) -> dict[str, float]:
+        vector = {gram: (1 + math.log(count)) * self._gram_idf[gram]
+                  for gram, count in counts.items() if gram in self._gram_idf}
+        size = math.sqrt(sum(value * value for value in vector.values()))
+        return {gram: value / size for gram, value in vector.items()} if size else {}
 
-            c_grams = char_ngrams(f"{sym.name} {sym.doc} {sym.signature}", n=4)
-            raw_char_lists.append(c_grams)
-            for g in set(c_grams):
-                char_df[g] += 1
+    def _bm25(self, at: int, term: str) -> float:
+        count = self._terms[at].get(term, 0)
+        if not count:
+            return 0.0
+        score = count * (K1 + 1) / (count + K1 * (1 - B + B * self._lengths[at] / self._average))
+        # The place that defines something beats places that mention it.
+        return self._idf[term] * (score + (term in self._names[at]))
 
-        n_docs = max(1, len(self._symbols))
-        self._avg_len = (sum(self._len) / n_docs) or 1.0
-        self._idf = {t: math.log(1.0 + (n_docs - f + 0.5) / (f + 0.5)) for t, f in df.items()}
-        self._char_idf = {g: math.log((1.0 + n_docs) / (1.0 + f)) + 1.0 for g, f in char_df.items()}
-        self._char_vecs = [self._tfidf_vec(grams) for grams in raw_char_lists]
+    def search(self, query: str, *, k: int = 5, threshold: float = DEFAULT_THRESHOLD) -> dict[str, object]:
+        asked = list(dict.fromkeys(words(query)))
+        asked = [word for word in asked if word not in STOP] or asked
+        # Each question word is one idea. Matching any similar word covers it, at half weight.
+        ideas = {stem(word): word for word in asked}
+        importance = {
+            term: max(self._idf.get(option, 0) for option in (term, *SIMILAR_TO.get(term, ()))) or self._idf_missing
+            for term in ideas
+        }
+        reply: dict[str, object] = {"query": query, "commit_sha": self.index.commit_sha, "threshold": threshold}
+        keyword: list[tuple[float, int]] = []
+        fuzzy: list[tuple[float, int]] = []
+        matches: dict[int, dict[str, float]] = {}
+        vector = self._vector(Counter(_ngrams(" ".join(asked))))
+        for at, terms in enumerate(self._terms):
+            score = 0.0
+            for term in ideas:
+                best, kept = self._bm25(at, term), 1.0
+                if not best:
+                    best, kept = max((SIMILAR_WEIGHT * self._bm25(at, other) for other in SIMILAR_TO.get(term, ())),
+                                     default=0.0), 0.8
+                if best:
+                    score += best
+                    matches.setdefault(at, {})[term] = kept
+            if score:
+                keyword.append((score, at))
+            alike = sum(value * self._vectors[at].get(gram, 0) for gram, value in vector.items())
+            if alike > 0.05:
+                fuzzy.append((alike, at))
 
-    def _tfidf_vec(self, grams: list[str]) -> dict[str, float]:
-        if not grams:
-            return {}
-        tf = Counter(grams)
-        vec = {g: (1.0 + math.log(f)) * self._char_idf.get(g, 0.0) for g, f in tf.items() if g in self._char_idf}
-        norm = sum(v * v for v in vec.values()) ** 0.5
-        return {g: v / norm for g, v in vec.items()} if norm > 0.0 else {}
+        fused: Counter[int] = Counter()
+        for ranking in (keyword, fuzzy):
+            for rank, (_, at) in enumerate(sorted(ranking, key=lambda pair: (-pair[0], pair[1])), start=1):
+                fused[at] += 1 / (RRF_K + rank)
 
-    @staticmethod
-    def _dot(a: dict[str, float], b: dict[str, float]) -> float:
-        if len(a) > len(b):
-            a, b = b, a
-        return sum(val * b[k] for k, val in a.items() if k in b)
+        scored = []
+        for at, score in fused.items():
+            matched = matches.get(at, {})
+            whole = sum(importance.values()) or 1
+            coverage = sum(importance[term] * kept for term, kept in matched.items()) / whole
+            named = sum(importance[term] for term in matched
+                        if self._names[at] & {term, *SIMILAR_TO.get(term, ())}) / whole
+            if "test" not in ideas and re.search(r"(^|[/_.])tests?([/_.]|$)", self.index.symbols[at].path):
+                score *= TEST_PENALTY
+            scored.append((score, at, 0.7 * coverage + 0.3 * named, sorted(ideas[term] for term in matched)))
+        scored.sort(key=lambda row: (-row[0] * (0.5 + 0.5 * row[2]), row[1]))
 
-    def search(self, query: str, *, k: int = 5, threshold: float = 0.35) -> dict[str, object]:
-        if not self._symbols:
-            return {
-                "query": query,
-                "commit_sha": self.index.commit_sha,
-                "abstained": True,
-                "decision": "Not enough evidence in repository.",
-                "results": [],
-            }
+        top = scored[0][2] if scored else 0.0
+        good = [row for row in scored[:k] if row[2] >= threshold] if top >= threshold else []
+        reply.update({
+            "top_confidence": round(top, 4),
+            "abstained": not good,
+            "decision": "Grounded match found." if good else NO_EVIDENCE,
+            "results": [self._citation(rank, *row) for rank, row in enumerate(good, start=1)],
+        })
+        return reply
 
-        q_tokens = tokenize_code(query, expand_hinglish=True)
-        q_set = set(q_tokens)
-        q_char = self._tfidf_vec(char_ngrams(query, n=4))
-        if not q_tokens:
-            return {
-                "query": query,
-                "commit_sha": self.index.commit_sha,
-                "abstained": True,
-                "decision": "Not enough evidence in repository.",
-                "results": [],
-            }
-
-        bm25_scores: list[tuple[int, float]] = []
-        vec_scores: list[tuple[int, float]] = []
-        for idx in range(len(self._symbols)):
-            tf = self._tf[idx]
-            denom_base = self.k1 * (1.0 - self.b + self.b * (self._len[idx] / self._avg_len))
-            bm25 = 0.0
-            for t in q_tokens:
-                freq = tf.get(t, 0)
-                if freq:
-                    bm25 += self._idf.get(t, 0.0) * (freq * (self.k1 + 1.0)) / (freq + denom_base)
-            bm25_scores.append((idx, bm25))
-            vec_scores.append((idx, self._dot(q_char, self._char_vecs[idx])))
-
-        bm25_ranked = sorted(bm25_scores, key=lambda item: (-item[1], item[0]))
-        vec_ranked = sorted(vec_scores, key=lambda item: (-item[1], item[0]))
-
-        fused: dict[int, float] = {}
-        for rank, (idx, score) in enumerate(bm25_ranked, start=1):
-            if score > 0.0:
-                fused[idx] = fused.get(idx, 0.0) + (1.0 / (self.rrf_k + rank))
-        for rank, (idx, score) in enumerate(vec_ranked, start=1):
-            if score > 0.0:
-                fused[idx] = fused.get(idx, 0.0) + (1.0 / (self.rrf_k + rank))
-
-        if not fused:
-            return {
-                "query": query,
-                "commit_sha": self.index.commit_sha,
-                "abstained": True,
-                "decision": "Not enough evidence in repository.",
-                "results": [],
-            }
-
-        ordered = sorted(fused.items(), key=lambda item: (-item[1], item[0]))
-        max_rrf = ordered[0][1]
-
-        results: list[CitationResult] = []
-        for rank, (idx, rrf_score) in enumerate(ordered[:k], start=1):
-            sym: CodeSymbol = self._symbols[idx]
-            matched = sorted(q_set & self._all_tokens[idx])
-            coverage = len(matched) / len(q_set)
-            name_hit = len(q_set & self._name_tokens[idx]) / len(q_set)
-            norm_rrf = rrf_score / max_rrf if max_rrf > 0 else 0.0
-            confidence = max(0.0, min(1.0, (0.50 * coverage) + (0.30 * name_hit) + (0.20 * norm_rrf)))
-            results.append(
-                CitationResult(
-                    symbol=sym,
-                    rank=rank,
-                    confidence=confidence,
-                    raw_score=rrf_score,
-                    term_coverage=coverage,
-                    matched_terms=matched,
-                    permalink=build_github_permalink(
-                        self.index.remote_url,
-                        self.index.commit_sha,
-                        sym.path,
-                        sym.start_line,
-                        sym.end_line,
-                    ),
-                )
-            )
-
-        top_conf = results[0].confidence if results else 0.0
-        abstained = (not results) or (top_conf < threshold)
+    def _citation(self, rank: int, score: float, at: int, confidence: float, matched: list[str]) -> dict[str, object]:
+        item: CodeSymbol = self.index.symbols[at]
         return {
-            "query": query,
-            "commit_sha": self.index.commit_sha,
-            "threshold": threshold,
-            "top_confidence": round(top_conf, 4),
-            "abstained": abstained,
-            "decision": "Not enough evidence in repository." if abstained else "Grounded match found.",
-            "results": [] if abstained else [r.to_dict() for r in results],
+            "rank": rank, "id": item.id, "path": item.path, "language": item.language, "kind": item.kind,
+            "name": item.name, "start_line": item.start_line, "end_line": item.end_line, "line_range": item.line_range,
+            "blob_sha": item.blob_sha, "snippet_sha": item.snippet_sha, "signature": item.signature,
+            "confidence": round(confidence, 4), "matched_terms": matched, "permalink": item.permalink,
         }
