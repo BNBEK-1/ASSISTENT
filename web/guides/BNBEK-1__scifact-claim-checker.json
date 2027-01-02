@@ -14,6 +14,7 @@
  "tour": [
   {
    "section": "570d724686b7cb31434b3d6af14fef72b10a1a645bf3cede81086c65bd23cd18",
+   "icon": "write",
    "title": {
     "hi": "Aap ek baat likhte ho",
     "en": "You write a statement"
@@ -25,6 +26,7 @@
   },
   {
    "section": "945d80fbf9cc23bbdea21e41521e013b6fbb4cec0368cfe224c65efb76406711",
+   "icon": "papers",
    "title": {
     "hi": "App research papers laata hai",
     "en": "The app gets the research papers"
@@ -36,6 +38,7 @@
   },
   {
    "section": "3fdd4f9bb199bc12cd909339a18074248f71359c125a72537c9838e9a2eef705",
+   "icon": "pick",
    "title": {
     "hi": "Jude hue papers chunta hai",
     "en": "It picks the related papers"
@@ -47,6 +50,7 @@
   },
   {
    "section": "2e3e0e92795d9035c47bc66b687959e3d66e64939007a6c55386d2effe5de010",
+   "icon": "ask",
    "title": {
     "hi": "Har sentence se poochhta hai",
     "en": "It questions every sentence"
@@ -58,6 +62,7 @@
   },
   {
    "section": "573a64220e9b5ccb061bd06e05f5b06daad12c5016a44fd4e6c67474902c7fef",
+   "icon": "verdict",
    "title": {
     "hi": "Faisla sunata hai",
     "en": "It gives a verdict"
@@ -69,6 +74,7 @@
   },
   {
    "section": "63ee608bf0d5d6c80389b3a929dfb86aee3e03f9323686f20376f0f5694df4d3",
+   "icon": "test",
    "title": {
     "hi": "Khud ka test bhi leta hai",
     "en": "It also tests itself"

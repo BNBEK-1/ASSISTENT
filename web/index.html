@@ -3,17 +3,43 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src data:; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; connect-src 'self' https://raw.githubusercontent.com; img-src data:; font-src 'self'; base-uri 'none'; form-action 'none'">
 <title>Lineproof: understand a project, check the code</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%2317211c'/%3E%3Cpath d='M3 5h10M3 11h6' stroke='%23fff' stroke-width='1.5'/%3E%3Cpath d='M3 8h10' stroke='%23ffd43b' stroke-width='3'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='4' fill='%231c1e1d'/%3E%3Cpath d='M4 4.5h8M4 11.5h5' stroke='%23fff' stroke-width='1.4' stroke-linecap='round'/%3E%3Cpath d='M4 8h8' stroke='%23ffd43b' stroke-width='2.8' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/schibsted-grotesk.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 <script type="module" src="app.js"></script>
 </head>
 <body>
+<svg class="hidden" aria-hidden="true">
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h4"/></symbol>
+  <symbol id="i-top-level" viewBox="0 0 24 24"><path d="M5 6h14M5 10h9M5 14h14M5 18h6"/></symbol>
+  <symbol id="i-text" viewBox="0 0 24 24"><path d="M5 6h14M12 6v13M9 19h6"/></symbol>
+  <symbol id="i-function" viewBox="0 0 24 24"><path d="M17 4.5c-3.6-1-5 .6-5.5 4L9.8 17c-.5 2.9-1.8 3.6-4.3 3M7.5 10.5h8"/></symbol>
+  <symbol id="i-method" viewBox="0 0 24 24"><path d="M8 4c-2.5 0-3 1-3 3v2.5c0 1.5-.8 2.5-2 2.5 1.2 0 2 1 2 2.5V17c0 2 .5 3 3 3M16 4c2.5 0 3 1 3 3v2.5c0 1.5.8 2.5 2 2.5-1.2 0-2 1-2 2.5V17c0 2-.5 3-3 3M12 9.5v5"/></symbol>
+  <symbol id="i-class" viewBox="0 0 24 24"><path d="m12 3 8 4.5v9L12 21l-8-4.5v-9zM4 7.5l8 4.5 8-4.5M12 12v9"/></symbol>
+  <symbol id="i-write" viewBox="0 0 24 24"><path d="m4 20 1-4.5L16 4.5l3.5 3.5L8.5 19zM13.5 7l3.5 3.5"/></symbol>
+  <symbol id="i-papers" viewBox="0 0 24 24"><path d="M8 3h11v14H8zM8 7H5v14h11v-4M11 7.5h5M11 11h5"/></symbol>
+  <symbol id="i-pick" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5.2 5.2M7.8 9.3h5.4M7.8 12h3.2"/></symbol>
+  <symbol id="i-ask" viewBox="0 0 24 24"><path d="M4 4h16v12h-8l-4.5 4v-4H4zM9.8 8.3c.3-1.3 1.2-1.8 2.3-1.8 1.3 0 2.3.8 2.3 1.9 0 1.6-2.3 1.6-2.3 3M12.1 13.4v.1"/></symbol>
+  <symbol id="i-verdict" viewBox="0 0 24 24"><path d="M12 4v16M8 20h8M5 7h14M5 7l-3 6.5h6zM19 7l-3 6.5h6zM2 13.5c.5 2.5 5.5 2.5 6 0M16 13.5c.5 2.5 5.5 2.5 6 0"/></symbol>
+  <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.5 19c-.6 1.1 0 2 1.2 2h12.6c1.2 0 1.8-.9 1.2-2L14 9.5V3M7.5 14.5h9"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m8 7-5 5 5 5M16 7l5 5-5 5M13.5 5l-3 14"/></symbol>
+  <symbol id="i-good" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.7c0 4.7-3 8-7.5 9.5-4.5-1.5-7.5-4.8-7.5-9.5V5.8zM8.5 12l2.5 2.5 4.5-5"/></symbol>
+  <symbol id="i-bad" viewBox="0 0 24 24"><path d="M12 3l7.5 2.8v5.7c0 4.7-3 8-7.5 9.5-4.5-1.5-7.5-4.8-7.5-9.5V5.8zM12 8v5M12 16v.1"/></symbol>
+  <symbol id="i-checking" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+  <symbol id="i-offline" viewBox="0 0 24 24"><path d="M4 4l16 16M7.5 9A5 5 0 0 0 7 19h10.5M10 6.3A5.5 5.5 0 0 1 17.3 11 4 4 0 0 1 20.3 17"/></symbol>
+  <symbol id="i-know" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 11v5M12 8v.1"/></symbol>
+  <symbol id="i-open" viewBox="0 0 24 24"><path d="M10 5H5v14h14v-5M14 4h6v6M20 4l-9 9"/></symbol>
+</svg>
 <header>
-  <a id="logo" href="#"><mark>Lineproof</mark></a>
+  <a id="logo" href="#"><svg viewBox="0 0 28 28" aria-hidden="true"><path class="mark" d="M5 13h18"/><path d="M4 5h20M4 21.5h8M16.5 21.5l3 3 5-5.5"/></svg>Lineproof</a>
   <form id="search" role="search">
     <label class="hidden" for="query" data-text="searchLabel"></label>
+    <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
     <input id="query" type="search" autocomplete="off" spellcheck="false">
   </form>
   <label class="repo"><span class="hidden" data-text="repository"></span><select id="repo"></select></label>
@@ -34,13 +60,23 @@
         <button id="toggle" type="button" class="plain-button" aria-controls="code"></button>
         <p id="check" role="status"></p>
         <span id="path"></span>
-        <a id="github" target="_blank" rel="noopener" data-text="github"></a>
+        <a id="github" target="_blank" rel="noopener"><span data-text="github"></span><svg class="icon" aria-hidden="true"><use href="#i-open"/></svg></a>
       </div>
       <div id="code" tabindex="0" role="region" aria-labelledby="path"></div>
     </div>
   </section>
   <p id="problem" role="alert" hidden></p>
 </main>
+<template id="picture">
+<!-- A code file: the lens runs down the lines, stops at one, and the line is marked and checked. -->
+<svg class="picture" viewBox="0 0 400 300" aria-hidden="true">
+  <rect class="sheet" x="46" y="22" width="296" height="248" rx="16"/>
+  <rect class="found" x="47" y="134" width="294" height="24"/><path class="found-edge" d="M48.5 134v24"/>
+  <g class="numbers"><path d="M72 58h9"/><path d="M72 80h9"/><path d="M72 102h9"/><path d="M72 124h9"/><path d="M72 146h9"/><path d="M72 168h9"/><path d="M72 190h9"/><path d="M72 212h9"/><path d="M72 234h9"/></g><g class="code"><path d="M104 58h70"/><path d="M104 80h120"/><path d="M124 102h96"/><path d="M124 124h150"/><path d="M124 168h118"/><path d="M144 190h84"/><path d="M104 212h60"/><path d="M104 234h132"/></g><path class="hit" d="M124 146h58M194 146h74"/>
+  <g class="lens"><circle cx="286" cy="146" r="33"/><path d="m310 170 27 27"/></g>
+  <g class="proof"><path class="shield" d="M70 224l26 9.5v20c0 17-10.5 28.5-26 34-15.5-5.5-26-17-26-34v-20z"/><path class="tick" d="m58 254 9 9 16-18"/></g>
+</svg>
+</template>
 <noscript>Lineproof needs JavaScript.</noscript>
 </body>
 </html>

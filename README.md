@@ -13,6 +13,8 @@ Both use only Python's standard library and git. Repository code is read, never 
 
 # The page
 
+![Start page of Lineproof: what the project does, six steps with symbols, ready questions and its files](docs/page.png)
+
 - **Start page:** what the project does, in Hinglish or English.
 - **Tour:** how it works, one step at a time.
 - **Ready questions** and a search that understands some Hinglish and everyday words.
@@ -42,6 +44,8 @@ python lineproof.py verify
 ## Simple explanations
 
 Explanations live in `web/guides/`, one file per project. AI wrote the ones for the demo project after reading its code. Each is tied to a hash of the code it describes, so it disappears if that code changes.
+
+Each step of a tour can name a symbol with `icon`. The available ones are the `<symbol>` drawings in `web/index.html`.
 
 A project without a guide still gets search, checked code and its README introduction.
 
@@ -108,3 +112,5 @@ node --test tests/search.test.mjs
 ```
 
 Built with AI assistance (Claude Code).
+
+The page's font is Schibsted Grotesk, under the SIL Open Font License (`web/fonts/LICENSE.txt`).
