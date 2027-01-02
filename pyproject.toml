@@ -1,0 +1,35 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lineproof-mcp"
+version = "0.1.0"
+description = "Citation-verified Python and TypeScript codebase QA CLI and MCP server with Hinglish/English hybrid search and git SHA drift detection."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.10"
+authors = [{ name = "Vivek Patel" }]
+keywords = ["mcp", "code-search", "citations", "ast", "tree-sitter", "hinglish", "information-retrieval"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: MIT License",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.optional-dependencies]
+treesitter = [
+    "tree-sitter>=0.23",
+    "tree-sitter-python>=0.23",
+    "tree-sitter-typescript>=0.23",
+]
+
+[project.scripts]
+lineproof = "lineproof_mcp.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["lineproof_mcp*"]
