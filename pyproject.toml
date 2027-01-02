@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "lineproof-mcp"
+version = "0.2.0"
+description = "Search Python, TypeScript and JavaScript code in English or Hinglish, with exact line citations you can check."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10"
+authors = [{ name = "Vivek Patel" }]
+keywords = ["mcp", "code-search", "citations", "ast", "typescript", "hinglish", "information-retrieval"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Intended Audience :: Developers",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.10",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+]
+
+[project.scripts]
+lineproof = "lineproof_mcp.cli:main"
+
+[tool.setuptools]
+py-modules = ["lineproof"]
+
+[tool.setuptools.packages.find]
+include = ["lineproof_mcp*"]
