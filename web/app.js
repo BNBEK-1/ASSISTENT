@@ -79,11 +79,12 @@ function showHome() {
   if (guide) actions.append(button("primary", [t.startTour, icon("next")], () => go({ tour: 1 })));
   actions.append(button(guide ? "plain-button" : "primary", t.seeAll, () => go({ all: 1 })));
 
-  home.replaceChildren(
+  const intro = make("div", "",
     make("h1", "", guide ? guide.headline[lang] : index.repo.split("/")[1]),
     make("p", "about", ...(guide ? [] : [make("span", "kicker", t.noGuide)]), make("span", "", about)),
     actions,
   );
+  home.replaceChildren(make("div", "hero", intro, $("picture").content.cloneNode(true)));
   if (guide) {
     const steps = make("ol", "steps", ...guide.tour.map((s, i) =>
       make("li", "", button("", [icon(s.icon ?? index.chunks.find((c) => c.sha === s.section).kind), make("span", "", make("b", "", `${i + 1}. `), s.title[lang])], () => go({ tour: i + 1 })))));
