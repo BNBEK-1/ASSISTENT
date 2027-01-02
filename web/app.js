@@ -15,6 +15,16 @@ const button = (className, content, action) => {
   return node;
 };
 
+const SVG = "http://www.w3.org/2000/svg";
+const icon = (name) => { // the drawings are in index.html
+  const svg = document.createElementNS(SVG, "svg"), use = document.createElementNS(SVG, "use");
+  svg.setAttribute("class", "icon");
+  svg.setAttribute("aria-hidden", "true");
+  use.setAttribute("href", `#i-${name}`);
+  svg.append(use);
+  return svg;
+};
+
 let catalog, index, guide, notes, search;
 let lang = remembered("lang") ?? (/^hi|-IN$/i.test(navigator.language) ? "hi" : "en");
 let codeOpen = false, shownFile = null, current = null;
@@ -66,28 +76,30 @@ function showHome() {
   const home = $("home");
   const about = guide?.about[lang] ?? (index.about || t.noAbout);
   const actions = make("div", "actions");
-  if (guide) actions.append(button("primary", t.startTour, () => go({ tour: 1 })));
+  if (guide) actions.append(button("primary", [t.startTour, icon("next")], () => go({ tour: 1 })));
   actions.append(button(guide ? "plain-button" : "primary", t.seeAll, () => go({ all: 1 })));
 
   home.replaceChildren(
-    make("p", "kicker", index.repo),
     make("h1", "", guide ? guide.headline[lang] : index.repo.split("/")[1]),
     make("p", "about", ...(guide ? [] : [make("span", "kicker", t.noGuide)]), make("span", "", about)),
     actions,
   );
   if (guide) {
     const steps = make("ol", "steps", ...guide.tour.map((s, i) =>
-      make("li", "", button("", [make("b", "", String(i + 1)), s.title[lang]], () => go({ tour: i + 1 })))));
+      make("li", "", button("", [icon(s.icon ?? index.chunks.find((c) => c.sha === s.section).kind), make("span", "", make("b", "", `${i + 1}. `), s.title[lang])], () => go({ tour: i + 1 })))));
     const asks = make("ol", "asks", ...guide.questions.map((q, i) =>
-      make("li", "", button("", q.title[lang], () => go({ ask: i + 1 })))));
-    home.append(make("div", "columns",
-      make("section", "", make("h2", "", t.how), steps), make("section", "", make("h2", "", t.ask), asks)));
-    const parts = make("dl", "");
-    index.files.forEach((f) => {
-      if (guide.files[f.path]) parts.append(make("dt", "", f.path), make("dd", "", guide.files[f.path][lang]));
+      make("li", "", button("", [q.title[lang], icon("next")], () => go({ ask: i + 1 })))));
+    const parts = make("ul", "parts");
+    index.files.forEach((f, number) => {
+      if (!guide.files[f.path]) return;
+      const first = index.chunks.findIndex((c) => c.file === number);
+      parts.append(make("li", "", button("", [icon("file"), make("span", "", make("code", "", f.path), guide.files[f.path][lang])], () => go({ all: 1, part: first }))));
     });
-    home.append(make("section", "pieces", make("h2", "", t.parts), parts));
-    home.append(make("section", "know", make("h2", "", t.know), make("p", "", guide.limits[lang])));
+    home.append(
+      make("section", "flow", make("h2", "", t.how), steps),
+      make("div", "columns", make("section", "", make("h2", "", t.ask), asks), make("section", "", make("h2", "", t.parts), parts)),
+      make("p", "know", icon("know"), make("span", "", make("b", "", `${t.know}: `), guide.limits[lang])),
+    );
   } else {
     home.append(make("p", "kicker", t.facts(index.files.length, index.chunks.length)));
   }
@@ -108,6 +120,7 @@ function resultItem(id, why) {
   const range = chunk.start === chunk.end ? chunk.start : `${chunk.start}-${chunk.end}`;
   const place = why ? `${index.files[chunk.file].path}:${range}` : `${TEXT[lang].lines} ${range}`;
   const node = button("result", [
+    icon(chunk.kind),
     make("span", "name", note?.title[lang] ?? codeName(chunk)),
     make("span", "where", note ? `${codeName(chunk)}, ${place}` : place),
     ...(why || (!note && chunk.doc) ? [make("span", "why", why || chunk.doc)] : []),
@@ -136,7 +149,7 @@ function showList(link) {
     list.replaceChildren();
     index.files.forEach((file, number) => {
       const about = guide?.files[file.path]?.[lang];
-      list.append(make("li", "file", make("code", "", file.path), ...(about ? [about] : [])));
+      list.append(make("li", "file", icon("file"), make("code", "", file.path), ...(about ? [make("span", "", about)] : [])));
       index.chunks.forEach((chunk, id) => { if (chunk.file === number) list.append(resultItem(id)); });
     });
   }
@@ -153,8 +166,8 @@ function showList(link) {
   }
   const note = notes[wanted], chunk = index.chunks[wanted];
   $("lesson").replaceChildren(
-    button("leave", t.results, () => go(keepList())),
-    make("p", "kicker", note ? codeName(chunk) : index.files[chunk.file].path),
+    button("leave", [icon("back"), t.results], () => go(keepList())),
+    make("p", "kicker", icon(chunk.kind), make("code", "", note ? codeName(chunk) : index.files[chunk.file].path)),
     make("h1", "", note?.title[lang] ?? codeName(chunk)),
     ...(note ? [make("p", "say", note.text[lang]), make("p", "small", t.byAi)] : chunk.doc ? [make("p", "say", chunk.doc)] : []),
   );
@@ -165,13 +178,13 @@ function showList(link) {
 
 function showLesson(lesson, id, step) {
   const t = TEXT[lang], total = guide.tour.length;
-  const parts = [button("leave", t.home, () => go({}))];
+  const parts = [button("leave", [icon("back"), t.home], () => go({}))];
   if (step) {
     const bar = make("div", "progress", ...guide.tour.map((_, i) => make("i", i < step ? "done" : "")));
     bar.setAttribute("aria-hidden", "true");
     parts.push(bar);
   }
-  parts.push(make("p", "kicker", step ? t.step(step, total) : t.answer), make("h1", "", lesson.title[lang]),
+  parts.push(make("p", "kicker", icon(step ? lesson.icon ?? index.chunks[id].kind : "ask"), step ? t.step(step, total) : t.answer), make("h1", "", lesson.title[lang]),
     make("p", "say", lesson.text[lang]));
   if (step) {
     parts.push(make("div", "turn",
@@ -243,7 +256,7 @@ function showSource(id, alwaysOpen) {
 function revealCode(open) {
   $("code").hidden = !open;
   $("path").hidden = !open;
-  $("toggle").textContent = TEXT[lang][open ? "hideCode" : "showCode"];
+  $("toggle").replaceChildren(icon("code"), TEXT[lang][open ? "hideCode" : "showCode"]);
   $("toggle").setAttribute("aria-expanded", String(open));
   if (open && current !== null) {
     $("code").scrollTo({ top: $("code").firstChild.children[index.chunks[current].start - 1].offsetTop - 50, left: 0 });
@@ -274,7 +287,7 @@ async function hex(kind, bytes) {
 }
 
 async function showCheck(file, chunk) {
-  const set = (result, tone = "") => { $("check").textContent = TEXT[lang][result]; $("check").className = tone; };
+  const set = (result, tone = "") => { $("check").replaceChildren(icon(result), TEXT[lang][result]); $("check").className = tone; };
   const id = current, repo = index;
   set("checking");
   let result;

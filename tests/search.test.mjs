@@ -95,3 +95,12 @@ test("drops explanations when the code has changed", () => {
   changed.chunks[0].sha = "different";
   assert.equal(notesFor(changed, guide)[0], undefined);
 });
+
+test("every symbol the page asks for is drawn in index.html", () => {
+  const page = readFileSync(new URL("../web/index.html", import.meta.url), "utf8");
+  const drawn = new Set([...page.matchAll(/<symbol id="i-([\w-]+)"/g)].map((match) => match[1]));
+  const script = readFileSync(new URL("../web/app.js", import.meta.url), "utf8");
+  const used = [...[...script.matchAll(/icon\("([\w-]+)"\)/g)].map((match) => match[1]), ...guide.tour.map((step) => step.icon),
+    ...["top-level", "text", "function", "method", "class"], ...["checking", "good", "bad", "offline"]];
+  assert.deepEqual(used.filter((name) => !drawn.has(name)), []);
+});
